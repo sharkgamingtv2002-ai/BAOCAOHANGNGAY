@@ -274,15 +274,15 @@ input[type="checkbox"] { width: 18px; height: 18px; min-height: 0; accent-color:
 /* Bảng báo cáo (máy tính) → thẻ (điện thoại) */
 .tbl-wrap { margin-top: 14px; overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
 table.tbl { width: 100%; border-collapse: collapse; font-size: .9rem; }
-.tbl th { text-align: left; background: var(--surface-2); font-weight: 600; font-size: .8rem; color: var(--muted); padding: 9px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-.tbl td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.tbl th { text-align: left; background: var(--surface-2); font-weight: 600; font-size: .8rem; color: var(--muted); padding: 9px 8px; border-bottom: 1px solid var(--line); }
+.tbl td { padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .tbl tr:last-child td { border-bottom: 0; }
 .tbl td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tbl tr.row-missing td { background: color-mix(in srgb, var(--warn-soft) 60%, transparent); }
 .miss { color: var(--warn); font-style: italic; font-size: .82rem; }
-.tbl .w-machine { min-width: 130px; }
-.tbl .w-desc { min-width: 220px; }
-.tbl .w-note { min-width: 160px; }
+.tbl .w-machine { min-width: 90px; }
+.tbl .w-desc { min-width: 160px; }
+.tbl .w-note { min-width: 110px; }
 @media (max-width: 720px) {
   .tbl-wrap { border: 0; overflow: visible; }
   table.tbl, .tbl tbody, .tbl tr, .tbl td { display: block; width: 100%; }
@@ -362,7 +362,7 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .cw-item { display: flex; align-items: center; gap: 8px; padding: 7px 6px; border-radius: 8px; cursor: pointer; }
 .cw-item:hover { background: var(--surface); }
 .entry-cw { margin-top: 6px; font-size: .88rem; color: var(--muted); }
-.tbl .w-person { min-width: 140px; }
+.tbl .w-person { min-width: 100px; }
 
 /* ---------- Dung lượng (Admin) ---------- */
 .storage { margin-bottom: 18px; }
@@ -428,3 +428,6 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .sig-preview img { width: 300px; max-width: 100%; height: auto; }
 .sig-name { font-weight: 700; }
 .approved-by { margin-top: 6px; padding: 6px 10px; border-radius: 8px; background: var(--ok-soft); color: var(--ok); font-size: .9rem; display: inline-block; }
+/* Nút Sửa / Xóa xếp dọc để bảng vừa màn hình máy tính, không phải kéo ngang */
+.row-acts { display: flex; gap: 6px; }
+@media (min-width: 721px) { .row-acts { flex-direction: column; gap: 4px; } }

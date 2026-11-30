@@ -883,7 +883,7 @@ async function loadReports() {
             <td data-label="Trạng thái">${completionBadge(e.completion)}</td>
             <td data-label="Ghi chú" class="w-note pre">${esc(e.note)}</td>
             <td data-label="Người thực hiện" class="w-person">${esc(e.user_name)}${e.coworker_names && e.coworker_names.length ? `<div class="small muted">+ ${esc(e.coworker_names.join(', '))}</div>` : ''}</td>
-            <td class="no-label nowrap">${e.can_edit ? '<button class="btn btn-ghost btn-sm" data-edit>Sửa</button> <button class="btn btn-danger btn-sm" data-del>Xóa</button>' : ''}</td>
+            <td class="no-label">${e.can_edit ? '<div class="row-acts"><button class="btn btn-ghost btn-sm" data-edit>Sửa</button><button class="btn btn-danger btn-sm" data-del>Xóa</button></div>' : ''}</td>
           </tr>`;
         }).join('')}</tbody>
       </table></div>` : '<div class="empty">Chưa có dòng công việc nào.</div>'}
