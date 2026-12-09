@@ -697,6 +697,33 @@ begin
   return private.save_signature(t, p_signature, p_name);
 end $$;
 
+/** Admin: dữ liệu 1 tháng cho file tổng hợp (mẫu "THEO DÕI CÔNG VIỆC…"), mỗi ngày 1 sheet.
+ *  Chỉ nhóm Điện → PM → Cơ Khí; lấy cả báo cáo đang nhập lẫn đã duyệt. */
+create or replace function public.admin_daily_export(p_token text, p_month text)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare u private.users := private.auth_user(p_token); v_start date;
+begin
+  perform private.require_admin(u);
+  if p_month is null or p_month !~ '^\d{4}-(0[1-9]|1[0-2])$' then perform private.err(400, 'Tháng không hợp lệ (YYYY-MM).'); end if;
+  v_start := (p_month || '-01')::date;
+  return jsonb_build_object('month', p_month, 'days', coalesce((
+    select jsonb_agg(jsonb_build_object('date', d.day, 'entries', d.entries) order by d.day) from (
+      select r.report_date as day,
+             jsonb_agg(jsonb_build_object(
+               'team', r.team, 'shift', r.shift, 'description', e.description,
+               'start_at', e.start_at, 'end_at', e.end_at, 'completion', e.completion, 'note', e.note,
+               'user_name', eu.full_name, 'coworker_names', private.user_names(e.coworker_ids))
+             -- Điện → PM → Cơ Khí, rồi theo ca; trong mỗi báo cáo gom theo người gửi như trang Quản lý
+             order by array_position(array['Điện', 'PM', 'Cơ Khí'], r.team), array_position(private.shifts(), r.shift),
+                      e.grp, coalesce(e.start_at, '9999'), e.id) as entries
+        from private.reports r
+        join (select x.*, min(x.id) over (partition by x.report_id, x.user_id) as grp from private.entries x) e on e.report_id = r.id
+        join private.users eu on eu.id = e.user_id
+       where r.report_date >= v_start and r.report_date < (v_start + interval '1 month')::date
+         and r.team in ('Điện', 'PM', 'Cơ Khí')
+       group by r.report_date) d), '[]'::jsonb));
+end $$;
+
 -- ===== Dòng công việc =====
 create or replace function public.my_entries(p_token text, p_date text)
 returns jsonb language plpgsql security definer set search_path = '' as $$
@@ -1182,7 +1209,8 @@ declare f record;
                             'my_entries', 'add_entry', 'add_entries', 'update_entry', 'delete_entry',
                             'reports_of_day', 'reports_month', 'report_history', 'approve_report',
                             'unapprove_report', 'report_export', 'list_coworkers', 'admin_storage', 'admin_backup',
-                            'admin_purge_preview', 'admin_purge_backup', 'admin_purge', 'admin_set_signature', 'set_my_signature'];
+                            'admin_purge_preview', 'admin_purge_backup', 'admin_purge', 'admin_set_signature', 'set_my_signature',
+                            'admin_daily_export'];
         roles text := '';
 begin
   if exists (select 1 from pg_roles where rolname = 'anon') then roles := roles || ', anon'; end if;

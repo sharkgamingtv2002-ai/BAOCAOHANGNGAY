@@ -301,8 +301,61 @@
     return 'SaoLuu_BaoCao_' + stamp + '.xlsx';
   }
 
+  // ------------------------------------------------------------------
+  //  TỔNG HỢP THEO THÁNG (Admin) – file mẫu mau_tong_hop.xlsx, mỗi ngày 1 sheet
+  // ------------------------------------------------------------------
+  /** Thời gian dự kiến theo ca */
+  var SHIFT_PLAN = { 'Hành chính': ['08:00', '17:00'], 'Ca 1': ['06:00', '14:00'], 'Ca 2': ['14:00', '22:00'], 'Ca 3': ['22:00', '06:00'] };
+  var DAILY_FIRST_ROW = 6; // dòng 1–5 của mẫu: tiêu đề, giữ nguyên
+
+  /**
+   * @param data { month, days: [{ date, entries: [{ team, shift, description, start_at, end_at, completion, note, user_name, coworker_names }] }] }
+   */
+  async function buildDailyWorkbook(ExcelJS, template, data) {
+    var wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(template);
+    var src = wb.worksheets[0];
+    var border = clone(src.getCell('A5').border); // viền mảnh giống hàng tiêu đề
+    var center = { 1: 1, 3: 1, 4: 1, 5: 1, 6: 1, 8: 1 }; // STT, 4 cột giờ, Tình trạng
+    var widths = [];
+    for (var c = 1; c <= 9; c++) widths[c] = src.getColumn(c).width || 10;
+
+    data.days.forEach(function (day) {
+      var p = day.date.split('-');
+      var ws = wb.addWorksheet(p[2] + '-' + p[1] + '-' + p[0]);
+      // chép nguyên form mẫu (cột, ô gộp, định dạng, khung nhìn)
+      ws.model = Object.assign({}, clone(src.model), { name: ws.name, id: ws.id, mergeCells: src.model.merges });
+      day.entries.forEach(function (e, i) {
+        var plan = SHIFT_PLAN[e.shift] || SHIFT_PLAN['Hành chính'];
+        var values = [null, i + 1, e.description, plan[0], plan[1], fmtTime(e.start_at, day.date), fmtTime(e.end_at, day.date),
+          personText(e), e.completion >= 100 ? 'OK' : e.completion / 100, e.note || ''];
+        var row = ws.getRow(DAILY_FIRST_ROW + i);
+        for (var c = 1; c <= 9; c++) {
+          var cell = row.getCell(c);
+          var style = clone(src.getRow(DAILY_FIRST_ROW).getCell(c).style); // định dạng sẵn của dòng 6 trong mẫu
+          style.border = border;
+          style.alignment = Object.assign({}, style.alignment, { vertical: 'middle', wrapText: true, horizontal: center[c] ? 'center' : 'left' });
+          if (c === 8 && typeof values[c] === 'number') style.numFmt = '0%';
+          cell.style = style;
+          cell.value = values[c];
+        }
+        row.height = estimateHeight([values[2], values[7], values[9]], [widths[2], widths[7], widths[9]], 20);
+      });
+    });
+    if (data.days.length) wb.removeWorksheet(src.id); // không có ngày nào thì để lại sheet mẫu trống
+    wb.creator = 'He thong bao cao cong viec';
+    return wb;
+  }
+
+  /** TongHop_CongViec_<mm-yyyy>.xlsx */
+  function dailyFileName(month) {
+    var m = String(month).split('-');
+    return 'TongHop_CongViec_' + m[1] + '-' + m[0] + '.xlsx';
+  }
+
   return {
     buildWorkbook: buildWorkbook, exportFileName: exportFileName, shiftText: shiftText, fmtTime: fmtTime, LAYOUT: LAYOUT,
     buildBackupWorkbook: buildBackupWorkbook, backupFileName: backupFileName, personText: personText,
+    buildDailyWorkbook: buildDailyWorkbook, dailyFileName: dailyFileName,
   };
 });

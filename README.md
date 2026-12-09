@@ -78,6 +78,7 @@ Thay đổi chỉ trong `web/` thì chỉ cần bước 2.
 ## Lưu ý vận hành
 
 - **Supabase Free tạm dừng project nếu 7 ngày liên tục không có ai dùng.** Dữ liệu vẫn còn; vào trang Supabase bấm *Restore project* là chạy lại.
+- **Tổng hợp tháng (chỉ Admin)**: trang Quản trị → *Xuất tổng hợp tháng*. Điền vào `web/mau_tong_hop.xlsx` (giữ nguyên form), mỗi ngày 1 sheet, nhóm Điện → PM → Cơ Khí. Giờ dự kiến: Hành chính 08:00–17:00, Ca 1 06:00–14:00, Ca 2 14:00–22:00, Ca 3 22:00–06:00. Muốn đổi mẫu thì thay file này, giữ dữ liệu bắt đầu từ dòng 6.
 - **Sao lưu**: Supabase → *Database → Backups* (gói Free không có sao lưu tự động lâu dài). Nên định kỳ xuất dữ liệu: SQL Editor chạy `select * from private.entries` → *Export → CSV*, hoặc dùng `pg_dump` với chuỗi kết nối trong *Connect*.
 - Repo GitHub Pages miễn phí phải **Public**: ai cũng xem được code và file mẫu Excel, nhưng **không** xem được dữ liệu báo cáo hay mật khẩu (nằm trong Supabase).
 - Đổi biểu mẫu Excel: thay file `web/mau_bao_cao.xlsx`, **giữ nguyên bố cục** (dòng 5 = bộ phận/ngày, dòng 7–26 = dữ liệu, dòng 27–31 = chân trang). Nếu bố cục khác, sửa `LAYOUT` trong `web/excel-export.js`.

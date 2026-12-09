@@ -431,3 +431,5 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: .9rem; }
 /* Nút Sửa / Xóa xếp dọc để bảng vừa màn hình máy tính, không phải kéo ngang */
 .row-acts { display: flex; gap: 6px; }
 @media (min-width: 721px) { .row-acts { flex-direction: column; gap: 4px; } }
+.daily-export { margin: 12px 0 4px; padding: 12px; border: 1px dashed var(--line); border-radius: 10px; }
+.daily-export .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }

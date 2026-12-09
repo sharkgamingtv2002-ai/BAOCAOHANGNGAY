@@ -628,3 +628,49 @@ test('nhóm Trực ca: đăng ký, nhập, quản lý riêng nhóm, xuất Excel
   assert.equal(ExcelExport.exportFileName(ex.body.team, ex.body.date, ex.body.shift), 'BaoCao_TrucCa_HanhChinh_27-11-2026.xlsx');
   assert.equal((await nv.call('add_entries', { p_date: D, p_team: 'Trực Ca', p_entries: [entry(D)] })).status, 400, 'sai tên nhóm vẫn bị chặn');
 });
+
+test('Admin xuất tổng hợp tháng theo mẫu: mỗi ngày 1 sheet, Điện → PM → Cơ Khí, giữ nguyên form', async () => {
+  const D1 = '2027-01-05', D2 = '2027-01-06';
+  const nvD = await makeUser('nv.th.dien', 'Điện');
+  const nvP = await makeUser('nv.th.pm', 'PM');
+  const nvC = await makeUser('nv.th.co', 'Cơ Khí');
+  const nvT = await makeUser('nv.th.truc', 'Trực ca');
+  const ql = await makeUser('ql.th', 'Điện', 'manager', { all: true });
+  const send = (c, d, team, shift, list) => c.call('add_entries', { p_date: d, p_team: team, p_shift: shift, p_entries: list });
+  // gửi ngược thứ tự để kiểm tra sắp xếp
+  await send(nvC, D1, 'Cơ Khí', null, [entry(D1, { machine: 'Máy ép', description: 'Việc cơ khí', note: 'Chạy tốt' })]);
+  await send(nvP, D1, 'PM', 'Ca 1', [entry(D1, { description: 'Việc PM ca 1', start_at: `${D1}T06:30`, end_at: `${D1}T07:00`, completion: '50' })]);
+  await send(nvD, D1, 'Điện', 'Ca 3', [entry(D1, { description: 'Việc điện ca 3', start_at: `${D1}T23:00`, end_at: '2027-01-06T01:30' })]);
+  await send(nvD, D1, 'Điện', null, [entry(D1, { description: 'Việc điện HC' })]);
+  await send(nvT, D1, 'Trực ca', null, [entry(D1, { description: 'Việc trực ca' })]);
+  await send(nvD, D2, 'Điện', null, [entry(D2, { description: 'Ngày 6' })]);
+
+  assert.equal((await ql.call('admin_daily_export', { p_month: '2027-01' })).status, 403, 'chỉ Admin');
+  assert.equal((await admin.call('admin_daily_export', { p_month: '2027-13' })).status, 400);
+  const r = await admin.call('admin_daily_export', { p_month: '2027-01' });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.deepEqual(r.body.days.map((d) => d.date), [D1, D2]);
+  assert.deepEqual(r.body.days[0].entries.map((e) => e.description),
+    ['Việc điện HC', 'Việc điện ca 3', 'Việc PM ca 1', 'Việc cơ khí'], 'Điện (HC, Ca 3) → PM → Cơ Khí, không có Trực ca');
+
+  const template = fs.readFileSync(path.join(__dirname, '..', 'web', 'mau_tong_hop.xlsx'));
+  const tpl = new ExcelJS.Workbook();
+  await tpl.xlsx.load(template);
+  const src = tpl.worksheets[0];
+  const wb = await ExcelExport.buildDailyWorkbook(ExcelJS, template, r.body);
+  const again = new ExcelJS.Workbook();
+  await again.xlsx.load(await wb.xlsx.writeBuffer()); // file mở lại được
+  assert.deepEqual(again.worksheets.map((w) => w.name), ['05-01-2027', '06-01-2027']);
+  const ws = again.worksheets[0];
+  // form giữ nguyên: tiêu đề, ô gộp, độ rộng cột
+  for (const a of ['A1', 'A2', 'A4', 'A5', 'B5', 'C5', 'D5', 'E5', 'F5', 'G5', 'H5', 'I5']) assert.deepEqual(ws.getCell(a).value, src.getCell(a).value, a);
+  assert.deepEqual(ws.model.merges, src.model.merges);
+  for (let c = 1; c <= 9; c++) assert.equal(ws.getColumn(c).width, src.getColumn(c).width);
+  const row = (n) => [1, 2, 3, 4, 5, 6, 7, 8, 9].map((c) => ws.getRow(n).getCell(c).value);
+  assert.deepEqual(row(6), [1, 'Việc điện HC', '08:00', '17:00', '08:00', '09:00', 'NV nv.th.dien', 'OK', '']);
+  assert.deepEqual(row(7), [2, 'Việc điện ca 3', '22:00', '06:00', '23:00', '01:30 (06/01)', 'NV nv.th.dien', 'OK', '']);
+  assert.deepEqual(row(8), [3, 'Việc PM ca 1', '06:00', '14:00', '06:30', '07:00', 'NV nv.th.pm', 0.5, '']);
+  assert.deepEqual(row(9), [4, 'Việc cơ khí', '08:00', '17:00', '08:00', '09:00', 'NV nv.th.co', 'OK', 'Chạy tốt']);
+  assert.equal(ws.getRow(10).getCell(2).value, null);
+  assert.equal(ExcelExport.dailyFileName('2027-01'), 'TongHop_CongViec_01-2027.xlsx');
+});

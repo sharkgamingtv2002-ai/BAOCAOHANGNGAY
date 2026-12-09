@@ -1037,6 +1037,11 @@ async function loadStorage() {
       <div><h2>Dung lượng dữ liệu</h2><p class="muted small">Gói Free của Supabase cho phép tối đa 500 MB.</p></div>
       <button class="btn btn-accent" id="backup-btn">⬇ Sao lưu ra Excel</button>
     </div>
+    <div class="daily-export">
+      <label class="field"><span>Xuất tổng hợp công việc theo mẫu (mỗi ngày 1 sheet, nhóm Điện – PM – Cơ khí)</span>
+        <div class="row"><input type="month" id="daily-month" value="${state.date.slice(0, 7)}" aria-label="Chọn tháng">
+        <button class="btn" id="daily-btn">⬇ Xuất tổng hợp tháng</button></div></label>
+    </div>
     <div class="storage-figs"><strong>${fmtBytes(s.db_bytes)} / 500 MB</strong><span class="muted">đã dùng ${pct.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%</span></div>
     <div class="meter meter-${level}" role="meter" aria-label="Dung lượng đã dùng" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct.toFixed(1)}"><span></span></div>
     <div class="storage-stats">
@@ -1050,6 +1055,7 @@ async function loadStorage() {
     ${purgeSectionHTML(s, level)}`;
   $('.meter span', box).style.width = `${Math.max(pct, 0.5)}%`;
   $('#backup-btn').onclick = (ev) => downloadBackup(ev.currentTarget);
+  $('#daily-btn').onclick = (ev) => downloadDaily(ev.currentTarget, $('#daily-month').value);
   bindPurge(box);
 }
 
@@ -1165,6 +1171,34 @@ async function downloadBackup(btn) {
     const wb = window.ExcelExport.buildBackupWorkbook(ExcelJS, data);
     const buf = await wb.xlsx.writeBuffer();
     downloadBlob(new Blob([buf], { type: XLSX_TYPE }), window.ExcelExport.backupFileName(data.generated_at));
+  } catch (err) {
+    toast(err.message, true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = label;
+  }
+}
+
+/** Admin: file tổng hợp theo mẫu mau_tong_hop.xlsx, mỗi ngày trong tháng 1 sheet */
+async function downloadDaily(btn, month) {
+  if (!/^\d{4}-\d{2}$/.test(month || '')) return toast('Hãy chọn tháng cần xuất.', true);
+  const label = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Đang xuất…';
+  try {
+    const [data, ExcelJS, template] = await Promise.all([
+      rpc('admin_daily_export', { p_month: month }),
+      loadExcelJS(),
+      fetch('mau_tong_hop.xlsx', { cache: 'no-cache' }).then((r) => {
+        if (!r.ok) throw new Error('Không tải được file mẫu mau_tong_hop.xlsx.');
+        return r.arrayBuffer();
+      }),
+    ]);
+    if (!data.days.length) return toast(`Tháng ${month.slice(5)}/${month.slice(0, 4)} chưa có công việc nào của nhóm Điện, PM, Cơ khí.`, true);
+    const wb = await window.ExcelExport.buildDailyWorkbook(ExcelJS, template, data);
+    const buf = await wb.xlsx.writeBuffer();
+    downloadBlob(new Blob([buf], { type: XLSX_TYPE }), window.ExcelExport.dailyFileName(month));
+    toast(`Đã xuất ${data.days.length} ngày.`);
   } catch (err) {
     toast(err.message, true);
   } finally {
