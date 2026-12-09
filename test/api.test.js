@@ -674,3 +674,25 @@ test('Admin xuất tổng hợp tháng theo mẫu: mỗi ngày 1 sheet, Điện 
   assert.equal(ws.getRow(10).getCell(2).value, null);
   assert.equal(ExcelExport.dailyFileName('2027-01'), 'TongHop_CongViec_01-2027.xlsx');
 });
+
+test('Tổng hợp tháng: gộp ô giờ dự kiến cho các dòng liền nhau cùng người gửi, cùng ca', async () => {
+  const D = '2027-02-01';
+  const e = (team, shift, who, cw) => ({ team, shift, user_name: who, coworker_names: cw || [], description: 'x', start_at: `${D}T08:00`, end_at: `${D}T09:00`, completion: 100, note: '' });
+  const data = { month: '2027-02', days: [{ date: D, entries: [
+    e('Điện', 'Hành chính', 'Linh', ['Thái']), e('Điện', 'Hành chính', 'Linh'), e('Điện', 'Hành chính', 'Linh', ['Thái']), // dòng 6–8: gộp
+    e('Điện', 'Hành chính', 'Nguyên'), // dòng 9: 1 dòng, không gộp
+    e('Điện', 'Ca 2', 'Nguyên'), e('Điện', 'Ca 2', 'Nguyên'), // dòng 10–11: cùng người nhưng khác ca với dòng 9
+    e('PM', 'Ca 2', 'Nguyên'), // dòng 12: khác nhóm
+  ] }] };
+  const en = data.days[0].entries;
+  en[0].note = 'Xong'; en[1].note = ' xong. '; en[2].note = 'Xong, chờ vật tư'; en[3].completion = 50; en[3].note = 'xong';
+  const wb = await ExcelExport.buildDailyWorkbook(ExcelJS, fs.readFileSync(path.join(__dirname, '..', 'web', 'mau_tong_hop.xlsx')), data);
+  const again = new ExcelJS.Workbook();
+  await again.xlsx.load(await wb.xlsx.writeBuffer());
+  const ws = again.worksheets[0];
+  assert.deepEqual(ws.model.merges.filter((m) => m !== 'A4:I4').sort(), ['C10:C11', 'C6:C8', 'D10:D11', 'D6:D8']);
+  assert.equal(ws.getCell('C6').value, '08:00');
+  assert.equal(ws.getCell('D10').value, '22:00');
+  assert.equal(ws.getCell('E7').value, '08:00', 'giờ thực tế vẫn từng dòng');
+  assert.deepEqual([6, 7, 8, 9].map((r) => ws.getCell(`I${r}`).value), ['', '', 'Xong, chờ vật tư', 'xong'], 'OK + ghi chú chỉ "xong" thì bỏ');
+});

@@ -328,7 +328,9 @@
       day.entries.forEach(function (e, i) {
         var plan = SHIFT_PLAN[e.shift] || SHIFT_PLAN['Hành chính'];
         var values = [null, i + 1, e.description, plan[0], plan[1], fmtTime(e.start_at, day.date), fmtTime(e.end_at, day.date),
-          personText(e), e.completion >= 100 ? 'OK' : e.completion / 100, e.note || ''];
+          personText(e), e.completion >= 100 ? 'OK' : e.completion / 100,
+          // đã OK thì ghi chú chỉ có chữ "xong" là thừa
+          e.completion >= 100 && /^\s*xong[\s.!]*$/i.test(e.note || '') ? '' : e.note || ''];
         var row = ws.getRow(DAILY_FIRST_ROW + i);
         for (var c = 1; c <= 9; c++) {
           var cell = row.getCell(c);
@@ -341,6 +343,16 @@
         }
         row.height = estimateHeight([values[2], values[7], values[9]], [widths[2], widths[7], widths[9]], 20);
       });
+      // Gộp ô giờ dự kiến (C, D) cho các dòng liền nhau cùng người gửi, cùng nhóm, cùng ca
+      // shortcut: nhận người gửi theo họ tên (máy chủ đã xếp liền theo người gửi); 2 người trùng họ tên gửi liền nhau sẽ bị gộp chung
+      var key = function (e) { return e ? [e.team, e.shift, e.user_name].join('|') : null; };
+      for (var a = 0, b; a < day.entries.length; a = b) {
+        for (b = a + 1; b < day.entries.length && key(day.entries[b]) === key(day.entries[a]); b++);
+        if (b - a > 1) {
+          ws.mergeCells(DAILY_FIRST_ROW + a, 3, DAILY_FIRST_ROW + b - 1, 3);
+          ws.mergeCells(DAILY_FIRST_ROW + a, 4, DAILY_FIRST_ROW + b - 1, 4);
+        }
+      }
     });
     if (data.days.length) wb.removeWorksheet(src.id); // không có ngày nào thì để lại sheet mẫu trống
     wb.creator = 'He thong bao cao cong viec';
