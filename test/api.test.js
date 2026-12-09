@@ -693,7 +693,7 @@ test('Tổng hợp tháng: gộp ô giờ dự kiến cho các dòng liền nhau
   const again = new ExcelJS.Workbook();
   await again.xlsx.load(await wb.xlsx.writeBuffer());
   const ws = again.worksheets[0];
-  assert.deepEqual(ws.model.merges.filter((m) => m !== 'A4:I4').sort(), ['C10:C11', 'C6:C8', 'D10:D11', 'D6:D8']);
+  assert.deepEqual(ws.model.merges.filter((m) => m !== 'A4:I4').sort(), ['C10:C11', 'C6:C8', 'D10:D11', 'D6:D8', 'G10:G11'], 'G chỉ gộp dòng giống nhau trong cùng khối');
   assert.equal(ws.getCell('C6').value, '08:00');
   assert.equal(ws.getCell('D10').value, '22:00');
   assert.equal(ws.getCell('E7').value, '08:00', 'giờ thực tế vẫn từng dòng');

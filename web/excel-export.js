@@ -323,7 +323,7 @@
     await wb.xlsx.load(template);
     var src = wb.worksheets[0];
     var border = clone(src.getCell('A5').border); // viền mảnh giống hàng tiêu đề
-    var center = { 1: 1, 3: 1, 4: 1, 5: 1, 6: 1, 8: 1 }; // STT, 4 cột giờ, Tình trạng
+    var center = { 1: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1 }; // STT, 4 cột giờ, Người thực hiện, Tình trạng
     var widths = [];
     for (var c = 1; c <= 9; c++) widths[c] = src.getColumn(c).width || 10;
 
@@ -358,6 +358,11 @@
         if (b - a > 1) {
           ws.mergeCells(DAILY_FIRST_ROW + a, 3, DAILY_FIRST_ROW + b - 1, 3);
           ws.mergeCells(DAILY_FIRST_ROW + a, 4, DAILY_FIRST_ROW + b - 1, 4);
+        }
+        // trong khối đó, gộp tiếp cột Người thực hiện (G) cho các dòng liền nhau ghi giống nhau
+        for (var g = a, h; g < b; g = h) {
+          for (h = g + 1; h < b && ws.getCell(DAILY_FIRST_ROW + h, 7).value === ws.getCell(DAILY_FIRST_ROW + g, 7).value; h++);
+          if (h - g > 1) ws.mergeCells(DAILY_FIRST_ROW + g, 7, DAILY_FIRST_ROW + h - 1, 7);
         }
       }
     });
