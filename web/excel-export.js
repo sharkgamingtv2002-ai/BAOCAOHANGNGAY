@@ -306,7 +306,14 @@
   // ------------------------------------------------------------------
   /** Thời gian dự kiến theo ca */
   var SHIFT_PLAN = { 'Hành chính': ['08:00', '17:00'], 'Ca 1': ['06:00', '14:00'], 'Ca 2': ['14:00', '22:00'], 'Ca 3': ['22:00', '06:00'] };
-  var DAILY_FIRST_ROW = 6; // dòng 1–5 của mẫu: tiêu đề, giữ nguyên
+  var DAILY_FIRST_ROW = 6;
+  /** Người trùng tên gọi: ghi kèm chữ đầu tên lót */
+  var SHORT_NAMES = { 'nguyễn minh kha': 'M.Kha', 'lê hoàng kha': 'H.Kha', 'huỳnh xuân huy': 'X.Huy', 'trần khánh huy': 'K.Huy' };
+  /** "Người thực hiện" trong file tổng hợp: chỉ ghi tên (Nguyễn Văn An → An) */
+  function shortName(full) {
+    var n = String(full || '').normalize('NFC').trim().replace(/\s+/g, ' ');
+    return SHORT_NAMES[n.toLowerCase()] || n.split(' ').pop();
+  } // dòng 1–5 của mẫu: tiêu đề, giữ nguyên
 
   /**
    * @param data { month, days: [{ date, entries: [{ team, shift, description, start_at, end_at, completion, note, user_name, coworker_names }] }] }
@@ -328,7 +335,7 @@
       day.entries.forEach(function (e, i) {
         var plan = SHIFT_PLAN[e.shift] || SHIFT_PLAN['Hành chính'];
         var values = [null, i + 1, e.description, plan[0], plan[1], fmtTime(e.start_at, day.date), fmtTime(e.end_at, day.date),
-          personText(e), e.completion >= 100 ? 'OK' : e.completion / 100,
+          [e.user_name].concat(e.coworker_names || []).filter(Boolean).map(shortName).join(', '), e.completion >= 100 ? 'OK' : e.completion / 100,
           // đã OK thì ghi chú chỉ có chữ "xong" là thừa
           e.completion >= 100 && /^\s*xong[\s.!]*$/i.test(e.note || '') ? '' : e.note || ''];
         var row = ws.getRow(DAILY_FIRST_ROW + i);

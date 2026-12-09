@@ -667,12 +667,15 @@ test('Admin xuất tổng hợp tháng theo mẫu: mỗi ngày 1 sheet, Điện 
   assert.deepEqual(ws.model.merges, src.model.merges);
   for (let c = 1; c <= 9; c++) assert.equal(ws.getColumn(c).width, src.getColumn(c).width);
   const row = (n) => [1, 2, 3, 4, 5, 6, 7, 8, 9].map((c) => ws.getRow(n).getCell(c).value);
-  assert.deepEqual(row(6), [1, 'Việc điện HC', '08:00', '17:00', '08:00', '09:00', 'NV nv.th.dien', 'OK', '']);
-  assert.deepEqual(row(7), [2, 'Việc điện ca 3', '22:00', '06:00', '23:00', '01:30 (06/01)', 'NV nv.th.dien', 'OK', '']);
-  assert.deepEqual(row(8), [3, 'Việc PM ca 1', '06:00', '14:00', '06:30', '07:00', 'NV nv.th.pm', 0.5, '']);
-  assert.deepEqual(row(9), [4, 'Việc cơ khí', '08:00', '17:00', '08:00', '09:00', 'NV nv.th.co', 'OK', 'Chạy tốt']);
+  assert.deepEqual(row(6), [1, 'Việc điện HC', '08:00', '17:00', '08:00', '09:00', 'nv.th.dien', 'OK', '']);
+  assert.deepEqual(row(7), [2, 'Việc điện ca 3', '22:00', '06:00', '23:00', '01:30 (06/01)', 'nv.th.dien', 'OK', '']);
+  assert.deepEqual(row(8), [3, 'Việc PM ca 1', '06:00', '14:00', '06:30', '07:00', 'nv.th.pm', 0.5, '']);
+  assert.deepEqual(row(9), [4, 'Việc cơ khí', '08:00', '17:00', '08:00', '09:00', 'nv.th.co', 'OK', 'Chạy tốt']);
   assert.equal(ws.getRow(10).getCell(2).value, null);
   assert.equal(ExcelExport.dailyFileName('2027-01'), 'TongHop_CongViec_01-2027.xlsx');
+  const one = await ExcelExport.buildDailyWorkbook(ExcelJS, template, { month: '2027-01', days: [{ date: D1, entries: [{ team: 'Điện', shift: 'Hành chính', description: 'x', start_at: '', end_at: '', completion: 100, note: '',
+    user_name: 'Nguyễn Minh Kha', coworker_names: ['Lê Hoàng Kha', ' huỳnh  xuân huy ', 'Trần Khánh Huy', 'Đặng Hoàng Long'] }] }] });
+  assert.equal(one.worksheets[0].getCell('G6').value, 'M.Kha, H.Kha, X.Huy, K.Huy, Long', 'chỉ ghi tên, người trùng tên có chữ lót');
 });
 
 test('Tổng hợp tháng: gộp ô giờ dự kiến cho các dòng liền nhau cùng người gửi, cùng ca', async () => {
