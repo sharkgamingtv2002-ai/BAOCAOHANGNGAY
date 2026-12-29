@@ -435,7 +435,7 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .daily-export .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
 /* ================= TRANG TRÍ TẾT – hết Tết xóa khối này (và các file img/tet-*.svg) ================= */
-@media (min-width: 1100px) {
+@media (min-width: 761px) {
   .topbar-inner { padding-top: 0; padding-bottom: 0; min-height: 62px; }
   .nav { align-self: stretch; align-items: center; }
   /* co lại khi hết chỗ, không đè lên các mục */
