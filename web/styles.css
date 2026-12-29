@@ -439,7 +439,10 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: .9rem; }
   .topbar-inner { padding-top: 0; padding-bottom: 0; min-height: 62px; }
   .nav { align-self: stretch; align-items: center; }
   /* co lại khi hết chỗ, không đè lên các mục */
-  .nav::after { content: ""; flex: 0 1 420px; margin-left: auto; align-self: stretch; background: url(img/tet-topbar.svg) center top / auto 60px no-repeat; }
+  .nav::after { content: ""; flex: 0 1 420px; margin-left: auto; align-self: stretch; background: url(img/tet-den-long.svg) center top / contain no-repeat; }
+}
+@media (min-width: 1180px) { /* đủ chỗ cho cả cành; contain = thu nhỏ chứ không cắt */
+  .nav::after { background-image: url(img/tet-topbar.svg); }
 }
 @media (min-width: 1600px) { /* hai bên màn hình rộng */
   .topbar { background-image: url(img/tet-mai.svg), url(img/tet-dao.svg); background-position: left top, right top; background-repeat: no-repeat; }

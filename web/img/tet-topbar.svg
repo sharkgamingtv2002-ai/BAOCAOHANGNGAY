@@ -1,37 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 60" width="420" height="60"><defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="210" height="60" viewBox="0 0 210 60"><defs>
 <g id="mai"><g fill="#fde047" stroke="#eab308" stroke-width=".7"><ellipse cx="0" cy="-6" rx="4.3" ry="5" transform="rotate(0)"/><ellipse cx="0" cy="-6" rx="4.3" ry="5" transform="rotate(72)"/><ellipse cx="0" cy="-6" rx="4.3" ry="5" transform="rotate(144)"/><ellipse cx="0" cy="-6" rx="4.3" ry="5" transform="rotate(216)"/><ellipse cx="0" cy="-6" rx="4.3" ry="5" transform="rotate(288)"/></g><g stroke="#b45309" stroke-width=".8" stroke-linecap="round"><path d="M0 0V-4.2" transform="rotate(36)"/><path d="M0 0V-4.2" transform="rotate(108)"/><path d="M0 0V-4.2" transform="rotate(180)"/><path d="M0 0V-4.2" transform="rotate(252)"/><path d="M0 0V-4.2" transform="rotate(324)"/></g><circle r="1.7" fill="#b45309"/></g>
 <g id="dao"><g fill="#fbcfe8" stroke="#f472b6" stroke-width=".7"><ellipse cx="0" cy="-6" rx="4.3" ry="5" transform="rotate(0)"/><ellipse cx="0" cy="-6" rx="4.3" ry="5" transform="rotate(72)"/><ellipse cx="0" cy="-6" rx="4.3" ry="5" transform="rotate(144)"/><ellipse cx="0" cy="-6" rx="4.3" ry="5" transform="rotate(216)"/><ellipse cx="0" cy="-6" rx="4.3" ry="5" transform="rotate(288)"/></g><g stroke="#be185d" stroke-width=".8" stroke-linecap="round"><path d="M0 0V-4.2" transform="rotate(36)"/><path d="M0 0V-4.2" transform="rotate(108)"/><path d="M0 0V-4.2" transform="rotate(180)"/><path d="M0 0V-4.2" transform="rotate(252)"/><path d="M0 0V-4.2" transform="rotate(324)"/></g><circle r="1.7" fill="#be185d"/></g>
 </defs>
-<g fill="none" stroke="#e0a35a" stroke-linecap="round"><path d="M2 54Q45 50 78 32T158 12" stroke-width="3"/><path d="M52 45Q66 52 92 50M92 26Q104 34 128 36M70 37Q66 24 74 14" stroke-width="1.8"/>
-<path d="M418 54Q375 50 342 32T262 12" stroke-width="3"/><path d="M368 45Q354 52 328 50M328 26Q316 34 292 36M350 37Q354 24 346 14" stroke-width="1.8"/></g>
-<use href="#mai" transform="translate(28 49) rotate(10) scale(0.7)"/>
-<use href="#dao" transform="translate(392 49) rotate(-10) scale(0.7)"/>
-<use href="#mai" transform="translate(58 42) rotate(40) scale(0.9)"/>
-<use href="#dao" transform="translate(362 42) rotate(-40) scale(0.9)"/>
-<use href="#mai" transform="translate(92 50) rotate(0) scale(0.7)"/>
-<use href="#dao" transform="translate(328 50) rotate(0) scale(0.7)"/>
-<use href="#mai" transform="translate(75 14) rotate(20) scale(0.7)"/>
-<use href="#dao" transform="translate(345 14) rotate(-20) scale(0.7)"/>
-<use href="#mai" transform="translate(84 29) rotate(0) scale(0.9)"/>
-<use href="#dao" transform="translate(336 29) rotate(0) scale(0.9)"/>
-<use href="#mai" transform="translate(110 20) rotate(30) scale(0.8)"/>
-<use href="#dao" transform="translate(310 20) rotate(-30) scale(0.8)"/>
-<use href="#mai" transform="translate(129 36) rotate(15) scale(0.7)"/>
-<use href="#dao" transform="translate(291 36) rotate(-15) scale(0.7)"/>
-<use href="#mai" transform="translate(140 14) rotate(50) scale(0.8)"/>
-<use href="#dao" transform="translate(280 14) rotate(-50) scale(0.8)"/>
-<use href="#mai" transform="translate(159 11) rotate(0) scale(0.55)"/>
-<use href="#dao" transform="translate(261 11) rotate(0) scale(0.55)"/>
-<ellipse cx="43" cy="56" rx="2.6" ry="1.6" fill="#fde047" transform="rotate(30 43 56)"/><ellipse cx="377" cy="56" rx="2.6" ry="1.6" fill="#f9a8d4" transform="rotate(-30 377 56)"/>
-<ellipse cx="108" cy="41" rx="2.6" ry="1.6" fill="#fde047" transform="rotate(30 108 41)"/><ellipse cx="312" cy="41" rx="2.6" ry="1.6" fill="#f9a8d4" transform="rotate(-30 312 41)"/>
-<ellipse cx="168" cy="26" rx="2.6" ry="1.6" fill="#fde047" transform="rotate(30 168 26)"/><ellipse cx="252" cy="26" rx="2.6" ry="1.6" fill="#f9a8d4" transform="rotate(-30 252 26)"/>
-<ellipse cx="150" cy="46" rx="2.6" ry="1.6" fill="#fde047" transform="rotate(30 150 46)"/><ellipse cx="270" cy="46" rx="2.6" ry="1.6" fill="#f9a8d4" transform="rotate(-30 270 46)"/>
-<path d="M195 0V5" stroke="#fcd34d" stroke-width="1"/><g transform="translate(195 5) scale(1.0)">
+<g fill="none" stroke="#e0a35a" stroke-linecap="round"><path d="M6 40C28 34 34 14 66 13S124 15 144 13S182 34 204 40" stroke-width="2.2"/>
+<path d="M24 32Q34 38 46 38M44 19Q40 10 46 6M186 32Q176 38 164 38M166 19Q170 10 164 6" stroke-width="1.4"/></g>
+<path d="M91 13V17" stroke="#fcd34d" stroke-width="1"/><g transform="translate(91 17) scale(0.88)">
 <rect x="-5" y="0" width="10" height="3" rx="1" fill="#fcd34d"/><ellipse cx="0" cy="12" rx="13" ry="10" fill="#ef4444" stroke="#fcd34d" stroke-width="1"/>
 <path d="M0 2.2V21.8M-6 3.2Q-10 12-6 20.8M6 3.2Q10 12 6 20.8" fill="none" stroke="#fcd34d" stroke-width=".9"/>
 <rect x="-5" y="21" width="10" height="3" rx="1" fill="#fcd34d"/><path d="M-2.5 24V32M0 24V35M2.5 24V32" stroke="#fcd34d" stroke-width="1.2" stroke-linecap="round"/></g>
-<path d="M227 0V12" stroke="#fcd34d" stroke-width="1"/><g transform="translate(227 12) scale(1.0)">
+<path d="M119 13V21" stroke="#fcd34d" stroke-width="1"/><g transform="translate(119 21) scale(0.88)">
 <rect x="-5" y="0" width="10" height="3" rx="1" fill="#fcd34d"/><ellipse cx="0" cy="12" rx="13" ry="10" fill="#ef4444" stroke="#fcd34d" stroke-width="1"/>
 <path d="M0 2.2V21.8M-6 3.2Q-10 12-6 20.8M6 3.2Q10 12 6 20.8" fill="none" stroke="#fcd34d" stroke-width=".9"/>
 <rect x="-5" y="21" width="10" height="3" rx="1" fill="#fcd34d"/><path d="M-2.5 24V32M0 24V35M2.5 24V32" stroke="#fcd34d" stroke-width="1.2" stroke-linecap="round"/></g>
+<use href="#mai" transform="translate(22 33) rotate(10) scale(0.65)"/>
+<use href="#dao" transform="translate(188 33) rotate(-10) scale(0.65)"/>
+<use href="#mai" transform="translate(46 38) rotate(30) scale(0.6)"/>
+<use href="#dao" transform="translate(164 38) rotate(-30) scale(0.6)"/>
+<use href="#mai" transform="translate(34 22) rotate(0) scale(0.6)"/>
+<use href="#dao" transform="translate(176 22) rotate(0) scale(0.6)"/>
+<use href="#mai" transform="translate(47 9) rotate(20) scale(0.55)"/>
+<use href="#dao" transform="translate(163 9) rotate(-20) scale(0.55)"/>
+<use href="#mai" transform="translate(56 16) rotate(45) scale(0.7)"/>
+<use href="#dao" transform="translate(154 16) rotate(-45) scale(0.7)"/>
+<use href="#mai" transform="translate(74 13) rotate(5) scale(0.5)"/>
+<use href="#dao" transform="translate(136 13) rotate(-5) scale(0.5)"/>
+<circle cx="6" cy="40" r="2" fill="#fde047"/>
+<circle cx="204" cy="40" r="2" fill="#f9a8d4"/>
+<circle cx="13" cy="38" r="2" fill="#fde047"/>
+<circle cx="197" cy="38" r="2" fill="#f9a8d4"/>
+<circle cx="60" cy="30" r="2" fill="#fde047"/>
+<circle cx="150" cy="30" r="2" fill="#f9a8d4"/>
+<circle cx="30" cy="46" r="2" fill="#fde047"/>
+<circle cx="180" cy="46" r="2" fill="#f9a8d4"/>
 </svg>
