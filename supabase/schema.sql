@@ -840,7 +840,7 @@ end $$;
 create or replace function public.update_entry(p_token text, p_id bigint, p_entry jsonb)
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare u private.users := private.auth_user(p_token); r private.reports; e private.entries; t private.reports;
-        v_old jsonb; v_new jsonb; v_old_diff jsonb; v_new_diff jsonb; v_shift text;
+        v_old jsonb; v_new jsonb; v_old_diff jsonb; v_new_diff jsonb; v_shift text; v_date date;
 begin
   r := private.editable_entry(u, p_id);
   select * into e from private.entries where id = p_id;
@@ -851,15 +851,20 @@ begin
   select jsonb_object_agg(k, v_old -> k), jsonb_object_agg(k, v_new -> k) into v_old_diff, v_new_diff
     from jsonb_object_keys(v_new) k where v_new -> k is distinct from v_old -> k;
 
-  -- Đổi ca: chuyển dòng sang báo cáo của ca mới (cùng ngày, cùng nhóm)
+  -- Đổi ngày / ca: chuyển dòng sang báo cáo của ngày, ca mới (cùng nhóm)
   t := r;
-  if p_entry ? 'shift' then
-    v_shift := private.check_shift(p_entry ->> 'shift');
+  v_date := case when p_entry ? 'date' then private.check_date(p_entry ->> 'date') else r.report_date end;
+  v_shift := case when p_entry ? 'shift' then private.check_shift(p_entry ->> 'shift') else r.shift end;
+  if v_date <> r.report_date or v_shift <> r.shift then
+    t := private.report_for_update(v_date, r.team, v_shift);
+    if t.status = 'approved' and not private.can_manage(u, t.team) then
+      perform private.err(403, 'Báo cáo ngày ' || to_char(v_date, 'DD/MM/YYYY') || ' (' || v_shift || ') của nhóm đã được phê duyệt, không thể chuyển dòng sang đó.');
+    end if;
+    if v_date <> r.report_date then
+      v_old_diff := coalesce(v_old_diff, '{}'::jsonb) || jsonb_build_object('date', r.report_date);
+      v_new_diff := coalesce(v_new_diff, '{}'::jsonb) || jsonb_build_object('date', v_date);
+    end if;
     if v_shift <> r.shift then
-      t := private.report_for_update(r.report_date, r.team, v_shift);
-      if t.status = 'approved' and not private.can_manage(u, t.team) then
-        perform private.err(403, 'Báo cáo ' || v_shift || ' của nhóm đã được phê duyệt, không thể chuyển dòng sang ca này.');
-      end if;
       v_old_diff := coalesce(v_old_diff, '{}'::jsonb) || jsonb_build_object('shift', r.shift);
       v_new_diff := coalesce(v_new_diff, '{}'::jsonb) || jsonb_build_object('shift', v_shift);
     end if;
@@ -874,7 +879,7 @@ begin
    where id = p_id;
   perform private.log(t.id, p_id, u.id, 'update', t.status = 'approved' or r.status = 'approved', v_old_diff, v_new_diff);
   if t.id <> r.id then
-    -- ghi cả vào lịch sử báo cáo ca cũ để biết dòng đã chuyển đi đâu
+    -- ghi cả vào lịch sử báo cáo cũ để biết dòng đã chuyển đi đâu
     perform private.log(r.id, p_id, u.id, 'update', r.status = 'approved', v_old_diff, v_new_diff);
   end if;
   return jsonb_build_object('ok', true);

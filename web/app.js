@@ -6,7 +6,7 @@ const DEFAULT_SHIFT = 'Hành chính';
 const TEAM_CLASS = { 'Điện': 'dien', 'Cơ Khí': 'cokhi', PM: 'pm', 'Trực ca': 'trucca' };
 const ROLE_LABEL = { admin: 'Admin', manager: 'Quản lý', staff: 'Nhân viên' };
 const STATUS_LABEL = { pending: 'Chờ duyệt', active: 'Hoạt động', rejected: 'Bị từ chối', locked: 'Đã khóa' };
-const FIELD_LABEL = { machine: 'Tên máy', description: 'Diễn giải', start_at: 'Bắt đầu', end_at: 'Kết thúc', completion: 'Trạng thái', note: 'Tình trạng máy / Ghi chú', coworker_ids: 'Người làm cùng', shift: 'Ca làm việc' };
+const FIELD_LABEL = { machine: 'Tên máy', description: 'Diễn giải', start_at: 'Bắt đầu', end_at: 'Kết thúc', completion: 'Trạng thái', note: 'Tình trạng máy / Ghi chú', coworker_ids: 'Người làm cùng', shift: 'Ca làm việc', date: 'Ngày báo cáo' };
 const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
 const state = { user: null, date: today(), team: null, shift: DEFAULT_SHIFT, mgrDate: today(), mgrMonth: today().slice(0, 7), adminTab: 'pending' };
@@ -252,7 +252,9 @@ function entryFormHTML(e, date) {
           <textarea name="description" rows="3" maxlength="4000" required placeholder="VD: Thay vòng bi motor quạt hút, vệ sinh tủ điện...">${esc(e?.description)}</textarea>
           ${micBtnHTML('description')}
         </div></label>
-      ${e ? `<label class="field"><span>Ca làm việc</span>
+      ${e ? `<label class="field"><span>Ngày báo cáo</span>
+        <input type="date" name="date" value="${esc(date)}" required></label>
+      <label class="field"><span>Ca làm việc</span>
         <select name="shift">${SHIFTS.map((x) => `<option ${x === (e.shift || DEFAULT_SHIFT) ? 'selected' : ''}>${x}</option>`).join('')}</select></label>` : ''}
       <label class="field"><span>Tên máy</span>
         <input name="machine" maxlength="200" autocomplete="off" placeholder="VD: Máy ép viên số 2" value="${esc(e?.machine)}"></label>
@@ -306,6 +308,12 @@ function bindEntryForm(root) {
       updateTimeHint(root);
     });
     i.addEventListener('input', () => { i.classList.remove('invalid'); updateTimeHint(root); });
+  });
+  const dateIn = $('[name=date]', root);
+  if (dateIn) dateIn.addEventListener('change', () => {
+    if (!dateIn.value) return;
+    $('[data-base]', root).dataset.base = dateIn.value; // giờ bắt đầu / kết thúc theo ngày mới
+    updateTimeHint(root);
   });
   updateTimeHint(root);
   bindCoworkers(root);
@@ -389,7 +397,7 @@ function updateTimeHint(root) {
   const base = box.dataset.base;
   const sh = normalizeHM($('[name=start_hm]', root).value);
   const eh = normalizeHM($('[name=end_hm]', root).value);
-  let txt = `Ngày: ${weekday(base)}, ${dmy(base)} (lấy theo ô "Ngày báo cáo" đã chọn). Gõ giờ dạng 07:30 hoặc 0730.`;
+  let txt = `Ngày: ${weekday(base)}, ${dmy(base)} (lấy theo ô "Ngày báo cáo"). Gõ giờ dạng 07:30 hoặc 0730.`;
   if (sh && eh && eh < sh) txt += ` Giờ kết thúc nhỏ hơn giờ bắt đầu → tính sang ngày ${dmy(addDays(base, 1))}.`;
   hint.textContent = txt;
 }
@@ -428,6 +436,11 @@ function readEntryForm(root) {
   if (cw) data.coworker_ids = JSON.parse(cw.dataset.selected || '[]');
   const shiftSel = $('[name=shift]', root);
   if (shiftSel) data.shift = shiftSel.value;
+  const dateIn = $('[name=date]', root);
+  if (dateIn) {
+    data.date = dateIn.value;
+    if (!data.date) errs.push('Vui lòng chọn Ngày báo cáo.');
+  }
   return { data, errs };
 }
 
@@ -450,10 +463,11 @@ function editEntryDialog(entry, reportDate, onSaved) {
     // không gửi lại danh sách người làm cùng nếu không đổi (tránh lỗi khi có người vừa bị khóa)
     if (sameIds(data.coworker_ids, entry.coworker_ids)) delete data.coworker_ids;
     if (data.shift === (entry.shift || DEFAULT_SHIFT)) delete data.shift;
+    if (data.date === reportDate) delete data.date;
     try {
       await rpc('update_entry', { p_id: entry.id, p_entry: data });
       closeDialog();
-      toast('Đã lưu thay đổi.');
+      toast(data.date ? `Đã chuyển công việc sang ngày ${dmy(data.date)}.` : 'Đã lưu thay đổi.');
       onSaved();
     } catch (err) { showFormError(form, err.message); }
   });
@@ -498,7 +512,7 @@ function authShell(inner) {
   return `
     <div class="auth">
       <div class="auth-hero">
-        <img src="img/xuong-co-khi.webp" alt="Xưởng cơ khí – An toàn trên hết">
+        <img src="img/xuong-co-khi-tet.webp" alt="Xưởng cơ khí – An toàn trên hết">
         <div class="caption">
           <h1>Báo cáo công việc hàng ngày</h1>
           <p>Phòng Kỹ thuật · Nhập, tổng hợp và phê duyệt báo cáo sửa chữa của nhóm Điện, Cơ Khí, PM và Trực ca.</p>
@@ -977,6 +991,7 @@ function fmtVal(k, v) {
   if (v === null || v === undefined || v === '') return '(trống)';
   if (k === 'completion') return v >= 100 ? 'OK' : `${v}%`;
   if (k === 'start_at' || k === 'end_at') return v.replace('T', ' ');
+  if (k === 'date') return dmy(v);
   if (k === 'coworker_ids') return Array.isArray(v) && v.length ? v.map(coworkerName).join(', ') : '(không có)';
   return v;
 }

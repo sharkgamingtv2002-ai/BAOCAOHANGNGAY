@@ -536,6 +536,21 @@ test('ca làm việc: mặc định Hành chính, mỗi ca 1 báo cáo + 1 file 
   const hist = await ql.call('report_history', { p_date: D, p_team: 'Điện', p_shift: 'Ca 2' });
   assert.ok(hist.body.items.some((h) => h.action === 'update' && h.new_value.shift === 'Ca 2'));
 
+  // đổi ngày khi sửa: chuyển dòng sang báo cáo ngày khác, giữ nguyên ca; ghi lịch sử cả 2 ngày
+  const D2 = '2026-10-23';
+  const move = (c, date) => c.call('update_entry', { p_id: hcId, p_entry: { date, start_at: `${date}T08:00`, end_at: `${date}T09:00` } });
+  assert.equal((await move(nv, D2)).status, 200);
+  assert.deepEqual((await nv.call('my_entries', { p_date: D2 })).body.entries.map((e) => [e.id, e.shift, e.start_at]), [[hcId, 'Ca 2', `${D2}T08:00`]]);
+  assert.ok(!(await nv.call('my_entries', { p_date: D })).body.entries.some((e) => e.id === hcId));
+  for (const day of [D, D2]) {
+    const h = await ql.call('report_history', { p_date: day, p_team: 'Điện', p_shift: 'Ca 2' });
+    assert.ok(h.body.items.some((x) => x.old_value?.date === D && x.new_value?.date === D2), day);
+  }
+  assert.equal((await nv.call('update_entry', { p_id: hcId, p_entry: { date: '2026-02-30' } })).status, 400);
+  // không chuyển được sang ngày + ca đã duyệt
+  assert.equal((await nv.call('update_entry', { p_id: hcId, p_entry: { date: D, shift: 'Ca 1' } })).status, 403);
+  assert.equal((await move(nv, D)).status, 200);
+
   // lịch tháng: gộp các ca, nhóm Điện chưa duyệt hết
   const month = await ql.call('reports_month', { p_month: '2026-11' });
   assert.equal(month.body.days[D]['Điện'].status, 'draft');
