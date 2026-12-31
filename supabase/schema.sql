@@ -840,7 +840,7 @@ end $$;
 create or replace function public.update_entry(p_token text, p_id bigint, p_entry jsonb)
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare u private.users := private.auth_user(p_token); r private.reports; e private.entries; t private.reports;
-        v_old jsonb; v_new jsonb; v_old_diff jsonb; v_new_diff jsonb; v_shift text; v_date date;
+        v_old jsonb; v_new jsonb; v_old_diff jsonb; v_new_diff jsonb; v_shift text; v_date date; v_team text;
 begin
   r := private.editable_entry(u, p_id);
   select * into e from private.entries where id = p_id;
@@ -851,12 +851,14 @@ begin
   select jsonb_object_agg(k, v_old -> k), jsonb_object_agg(k, v_new -> k) into v_old_diff, v_new_diff
     from jsonb_object_keys(v_new) k where v_new -> k is distinct from v_old -> k;
 
-  -- Đổi ngày / ca: chuyển dòng sang báo cáo của ngày, ca mới (cùng nhóm)
+  -- Đổi ngày / ca / nhóm: chuyển dòng sang báo cáo tương ứng (đổi nhóm: chỉ Admin)
   t := r;
   v_date := case when p_entry ? 'date' then private.check_date(p_entry ->> 'date') else r.report_date end;
   v_shift := case when p_entry ? 'shift' then private.check_shift(p_entry ->> 'shift') else r.shift end;
-  if v_date <> r.report_date or v_shift <> r.shift then
-    t := private.report_for_update(v_date, r.team, v_shift);
+  v_team := case when p_entry ? 'team' then private.check_team(p_entry ->> 'team') else r.team end;
+  if v_team <> r.team and u.role <> 'admin' then perform private.err(403, 'Chỉ Admin được đổi nhóm của báo cáo.'); end if;
+  if v_date <> r.report_date or v_shift <> r.shift or v_team <> r.team then
+    t := private.report_for_update(v_date, v_team, v_shift);
     if t.status = 'approved' and not private.can_manage(u, t.team) then
       perform private.err(403, 'Báo cáo ngày ' || to_char(v_date, 'DD/MM/YYYY') || ' (' || v_shift || ') của nhóm đã được phê duyệt, không thể chuyển dòng sang đó.');
     end if;
@@ -867,6 +869,10 @@ begin
     if v_shift <> r.shift then
       v_old_diff := coalesce(v_old_diff, '{}'::jsonb) || jsonb_build_object('shift', r.shift);
       v_new_diff := coalesce(v_new_diff, '{}'::jsonb) || jsonb_build_object('shift', v_shift);
+    end if;
+    if v_team <> r.team then
+      v_old_diff := coalesce(v_old_diff, '{}'::jsonb) || jsonb_build_object('team', r.team);
+      v_new_diff := coalesce(v_new_diff, '{}'::jsonb) || jsonb_build_object('team', v_team);
     end if;
   end if;
 

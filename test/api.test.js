@@ -551,6 +551,21 @@ test('ca làm việc: mặc định Hành chính, mỗi ca 1 báo cáo + 1 file 
   assert.equal((await nv.call('update_entry', { p_id: hcId, p_entry: { date: D, shift: 'Ca 1' } })).status, 403);
   assert.equal((await move(nv, D)).status, 200);
 
+  // đổi nhóm khi sửa: chỉ Admin; ghi lịch sử cả 2 nhóm
+  const toTeam = (c, team) => c.call('update_entry', { p_id: hcId, p_entry: { team } });
+  assert.equal((await toTeam(nv, 'Cơ Khí')).status, 403);
+  assert.equal((await toTeam(ql, 'Cơ Khí')).status, 403);
+  assert.equal((await toTeam(ql, 'Điện')).status, 200, 'gửi lại đúng nhóm cũ thì không lỗi');
+  assert.equal((await toTeam(admin, 'Không có')).status, 400);
+  assert.equal((await toTeam(admin, 'Cơ Khí')).status, 200);
+  const moved = (await nv.call('my_entries', { p_date: D })).body.entries.find((e) => e.id === hcId);
+  assert.deepEqual([moved.team, moved.shift], ['Cơ Khí', 'Ca 2']);
+  for (const team of ['Điện', 'Cơ Khí']) {
+    const h = await admin.call('report_history', { p_date: D, p_team: team, p_shift: 'Ca 2' });
+    assert.ok(h.body.items.some((x) => x.old_value?.team === 'Điện' && x.new_value?.team === 'Cơ Khí'), team);
+  }
+  assert.equal((await toTeam(admin, 'Điện')).status, 200);
+
   // lịch tháng: gộp các ca, nhóm Điện chưa duyệt hết
   const month = await ql.call('reports_month', { p_month: '2026-11' });
   assert.equal(month.body.days[D]['Điện'].status, 'draft');

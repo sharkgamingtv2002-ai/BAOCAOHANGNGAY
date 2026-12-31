@@ -6,7 +6,7 @@ const DEFAULT_SHIFT = 'Hành chính';
 const TEAM_CLASS = { 'Điện': 'dien', 'Cơ Khí': 'cokhi', PM: 'pm', 'Trực ca': 'trucca' };
 const ROLE_LABEL = { admin: 'Admin', manager: 'Quản lý', staff: 'Nhân viên' };
 const STATUS_LABEL = { pending: 'Chờ duyệt', active: 'Hoạt động', rejected: 'Bị từ chối', locked: 'Đã khóa' };
-const FIELD_LABEL = { machine: 'Tên máy', description: 'Diễn giải', start_at: 'Bắt đầu', end_at: 'Kết thúc', completion: 'Trạng thái', note: 'Tình trạng máy / Ghi chú', coworker_ids: 'Người làm cùng', shift: 'Ca làm việc', date: 'Ngày báo cáo' };
+const FIELD_LABEL = { machine: 'Tên máy', description: 'Diễn giải', start_at: 'Bắt đầu', end_at: 'Kết thúc', completion: 'Trạng thái', note: 'Tình trạng máy / Ghi chú', coworker_ids: 'Người làm cùng', shift: 'Ca làm việc', date: 'Ngày báo cáo', team: 'Nhóm' };
 const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
 const state = { user: null, date: today(), team: null, shift: DEFAULT_SHIFT, mgrDate: today(), mgrMonth: today().slice(0, 7), adminTab: 'pending' };
@@ -254,6 +254,8 @@ function entryFormHTML(e, date) {
         </div></label>
       ${e ? `<label class="field"><span>Ngày báo cáo</span>
         <input type="date" name="date" value="${esc(date)}" required></label>
+      ${state.user.role === 'admin' ? `<label class="field"><span>Nhóm</span>
+        <select name="team">${TEAMS.map((x) => `<option ${x === e.team ? 'selected' : ''}>${x}</option>`).join('')}</select></label>` : ''}
       <label class="field"><span>Ca làm việc</span>
         <select name="shift">${SHIFTS.map((x) => `<option ${x === (e.shift || DEFAULT_SHIFT) ? 'selected' : ''}>${x}</option>`).join('')}</select></label>` : ''}
       <label class="field"><span>Tên máy</span>
@@ -436,6 +438,8 @@ function readEntryForm(root) {
   if (cw) data.coworker_ids = JSON.parse(cw.dataset.selected || '[]');
   const shiftSel = $('[name=shift]', root);
   if (shiftSel) data.shift = shiftSel.value;
+  const teamSel = $('[name=team]', root); // chỉ Admin có ô này
+  if (teamSel) data.team = teamSel.value;
   const dateIn = $('[name=date]', root);
   if (dateIn) {
     data.date = dateIn.value;
@@ -464,10 +468,12 @@ function editEntryDialog(entry, reportDate, onSaved) {
     if (sameIds(data.coworker_ids, entry.coworker_ids)) delete data.coworker_ids;
     if (data.shift === (entry.shift || DEFAULT_SHIFT)) delete data.shift;
     if (data.date === reportDate) delete data.date;
+    if (data.team === entry.team) delete data.team;
     try {
       await rpc('update_entry', { p_id: entry.id, p_entry: data });
       closeDialog();
-      toast(data.date ? `Đã chuyển công việc sang ngày ${dmy(data.date)}.` : 'Đã lưu thay đổi.');
+      const moved = [data.team && `nhóm ${data.team}`, data.date && `ngày ${dmy(data.date)}`].filter(Boolean).join(', ');
+      toast(moved ? `Đã chuyển công việc sang ${moved}.` : 'Đã lưu thay đổi.');
       onSaved();
     } catch (err) { showFormError(form, err.message); }
   });
@@ -917,7 +923,7 @@ async function loadReports() {
       const ed = $('[data-edit]', tr);
       if (ed) ed.onclick = () => {
         if (rep.status === 'approved') toast('Báo cáo đã phê duyệt: thay đổi sẽ được ghi vào lịch sử.');
-        editEntryDialog(e, rep.date, refresh);
+        editEntryDialog({ ...e, team: rep.team, shift: rep.shift }, rep.date, refresh);
       };
       const del = $('[data-del]', tr);
       if (del) del.onclick = () => deleteEntry(e, refresh);
